@@ -15,7 +15,6 @@ Both features default to **on**. Both can be turned off independently in `config
 | NeoForge | 21.1.267 (verified; other 21.1.x likely fine) |
 | LOTR | 0.47.3-preview |
 | Side | **Client and Server** (see *Side notes* below) |
-| Epic Fight | **Not required** |
 
 ## Features
 
@@ -52,3 +51,8 @@ On first launch, the mod creates `config/lotrdl_skin_compat-common.toml`:
     # When true, fast travel is disabled on both new and existing worlds.
     # This overrides the LOTR lotrEnableFastTravel gamerule. Set false to respect the gamerule.
     disableFastTravel = true
+
+> **This is a fork of [Alexlemex/lotr-epicfight-minecraft-submod](https://github.com/Alexlemex/lotr-epicfight-minecraft-submod).**
+> The parent mod is a full LOTR × Epic Fight compatibility layer. This fork removes all of that and keeps only two independent fixes (see [Relationship to the parent mod](#relationship-to-the-parent-mod)).
+
+**Attribution policy:** This must always reference the parent mod. If you fork this fork, keep the reference to [Alexlemex/lotr-epicfight-minecraft-submod](https://github.com/Alexlemex/lotr-epicfight-minecraft-submod) — GPL-3.0 requires preserving attribution.

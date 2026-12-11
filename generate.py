@@ -47,7 +47,7 @@ def main():
         z.writestr("lotrdl_skin_compat.mixins.json", json.dumps({
             "required": True,
             "minVersion": "0.8",
-            "package": "lotr_skin_compat.mixin",
+            "package": "lotrdl_skin_compat.mixin",
             "compatibilityLevel": "JAVA_21",
             "mixins": [m for m in SKIN_MIXINS if m in COMMON_SKIN_MIXINS],
             "client": [m for m in SKIN_MIXINS if m not in COMMON_SKIN_MIXINS],

@@ -22,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "lotr.modern.client.CharacterClient", remap = false)
 public abstract class CharacterClientMixin {
     @Inject(method = "render(Lnet/neoforged/neoforge/client/event/RenderPlayerEvent$Pre;)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void lotrEpicFight$vanillaPlayerModel(RenderPlayerEvent.Pre event, CallbackInfo ci) {
+    private static void lotrDLSkinCompat$vanillaPlayerModel(RenderPlayerEvent.Pre event, CallbackInfo ci) {
         SkinCompatState.applied = true;
         ci.cancel();
     }
 
     @Inject(method = "arm(Lnet/neoforged/neoforge/client/event/RenderArmEvent;)V", at = @At("HEAD"), cancellable = true, require = 0)
-    private static void lotrEpicFight$vanillaPlayerArm(RenderArmEvent event, CallbackInfo ci) {
+    private static void lotrDLSkinCompat$vanillaPlayerArm(RenderArmEvent event, CallbackInfo ci) {
         SkinCompatState.applied = true;
         ci.cancel();
     }

@@ -46,7 +46,7 @@ On first launch, the mod creates `config/lotrdl_skin_compat-common.toml`:
 [general]
     # When true, LOTR's racial player model is hidden and the vanilla / other-mod skin renders.
     # When false, LOTR's racial model renders as normal (this feature is off).
-    disableRacialSkin = true
+    disableRacialSkin = true```
 
     # When true, fast travel is disabled on both new and existing worlds.
     # This overrides the LOTR lotrEnableFastTravel gamerule. Set false to respect the gamerule.

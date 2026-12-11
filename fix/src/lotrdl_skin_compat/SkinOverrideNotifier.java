@@ -1,4 +1,4 @@
-package lotr_epicfight;
+package lotrdl_skin_compat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -7,7 +7,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Client-side notifier. Registered from LotrEpicFight only on a client.
+ * Client-side notifier. Registered from LotrDLSkinCompat only on a client.
  * If the skin de-override mixin could not apply (for example, a LOTR update renamed the
  * methods it targets), tell the player once in chat instead of failing silently.
  */

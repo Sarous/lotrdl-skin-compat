@@ -1,6 +1,6 @@
-package lotr_epicfight.mixin;
+package lotrdl_skin_compat.mixin;
 
-import lotr_epicfight.SkinCompatState;
+import lotrdl_skin_compat.SkinCompatState;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.spongepowered.asm.mixin.Mixin;

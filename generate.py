@@ -4,7 +4,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE
 OUT_DIR = ROOT / "build"
-MOD_ID = "lotr_epicfight"
+MOD_ID = "lotrdl_skin_compat"
 VERSION = "1.0.0"
 JAR = OUT_DIR / f"{MOD_ID}-{VERSION}.jar"
 
@@ -18,7 +18,7 @@ license="GPL-3.0-only"
 [[mods]]
 modId="{MOD_ID}"
 version="{VERSION}"
-displayName="LOTR Racial Skin De-Override (fork)"
+displayName="LOTR Skin Compat (fork)"
 description="Fork of Alexlemex/lotr-epicfight-minecraft-submod. Standalone racial-skin de-override: cancels LOTR's racial player model so vanilla or other-mod skins render. Verified working with NeoForge 21.1.267 and LOTR 0.47.3-preview. If you use Epic Fight, use the parent mod instead - this fork removes all Epic Fight compatibility and is likely incompatible with it."
 
 [[dependencies.{MOD_ID}]]
@@ -36,7 +36,7 @@ def main():
     if not mixin_classes:
         raise SystemExit("No compiled mixins found. Run fix/build_fix.py first.")
 
-    toml = MODS_TOML + '\n[[mixins]]\n    config="lotr_epicfight.mixins.json"\n'
+    toml = MODS_TOML + '\n[[mixins]]\n    config="lotrdl_skin_compat.mixins.json"\n'
 
     OUT_DIR.mkdir(exist_ok=True)
     with zipfile.ZipFile(JAR, "w", zipfile.ZIP_DEFLATED) as z:
@@ -44,10 +44,10 @@ def main():
         z.writestr("META-INF/neoforge.mods.toml", toml)
         for c in all_classes:
             z.write(c, c.relative_to(fix_classes).as_posix())
-        z.writestr("lotr_epicfight.mixins.json", json.dumps({
+        z.writestr("lotrdl_skin_compat.mixins.json", json.dumps({
             "required": True,
             "minVersion": "0.8",
-            "package": "lotr_epicfight.mixin",
+            "package": "lotr_skin_compat.mixin",
             "compatibilityLevel": "JAVA_21",
             "mixins": [m for m in SKIN_MIXINS if m in COMMON_SKIN_MIXINS],
             "client": [m for m in SKIN_MIXINS if m not in COMMON_SKIN_MIXINS],

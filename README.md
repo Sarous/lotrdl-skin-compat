@@ -1,10 +1,11 @@
 # LOTRDL Skin Compat
 
-A standalone mod that disables **The Lord of the Rings Mod**'s racial player model, so your
-Mojang skin (or any other skin mod's override) renders instead.
+Two small, independent fixes for **The Lord of the Rings Mod** (1.21.1 port), each toggleable in a config file:
 
-The race itself is untouched — stats, gameplay, and all LOTR data still apply. Only the
-racial *rendering* is skipped.
+1. **Skin de-override** — hides LOTR's racial player model so your Mojang skin (or any other skin mod's override) renders instead. The race itself is untouched: stats, gameplay, and all LOTR data still apply. Only the *rendering* is skipped.
+2. **Fast travel disable** — blocks the LOTR map's fast-travel feature on both new and existing worlds, regardless of the `lotrEnableFastTravel` gamerule.
+
+Both features default to **on**. Both can be turned off independently in `config/lotrdl_skin_compat-common.toml`.
 
 ## Requirements
 
@@ -13,71 +14,41 @@ racial *rendering* is skipped.
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.267 (verified; other 21.1.x likely fine) |
 | LOTR | 0.47.3-preview |
-| Side | Client only (safe on servers, does nothing there) |
+| Side | **Client and Server** (see *Side notes* below) |
 | Epic Fight | **Not required** |
 
-## What it does
+## Features
 
-Hooks `lotr.modern.client.CharacterClient` — the class LOTR uses to draw the racial player
-model — and cancels its `render` (third-person) and `arm` (first-person) handlers. The
-player is then drawn by the vanilla `PlayerRenderer`, which resolves your Mojang skin or
-any other skin mod's texture.
+### Skin de-override
 
-Two Mixin injections, each at `HEAD` of the target method with `cancellable = true`. No
-model replacement, no texture transformation, no skin data is modified.
+Hooks `lotr.modern.client.CharacterClient` — the class LOTR uses to draw the racial player model — and cancels its `render` (third-person) and `arm` (first-person) handlers. The player is then drawn by the vanilla `PlayerRenderer`, which resolves your Mojang skin or any other skin mod's texture.
 
-## Fail-safe behavior
+No model replacement, no texture transformation, no skin data is modified.
 
-Both injections use `require = 0`, so a future LOTR update that renames these methods will
-**not crash the game**. Instead:
+**Fail-safe:** if a future LOTR update renames these methods, the mod doesn't crash. The racial model renders as usual, and a one-time chat message appears after joining:
 
-- The racial model renders as usual for that session (recoverable — no permanent change)
-- A one-time chat message appears after joining a world:
-  `[Skin Compat] LOTR racial-skin de-override did not apply. LOTR may have updated - check for a new version of this mod.`
+> `[Skin Compat] LOTR racial-skin de-override did not apply. LOTR may have updated - check for a new version of this mod.`
 
-If you see that message, check for an updated build of this mod.
+### Fast travel disable
 
-## Relationship to the parent mod
+Hooks `lotr.modern.travel.TravelRules.z(MinecraftServer)` — the single boolean gate that LOTR checks before allowing a teleport — and forces it to return `false`. Travel attempts abort with LOTR's existing message:
 
-This is a fork of
-[Alexlemex/lotr-epicfight-minecraft-submod](https://github.com/Alexlemex/lotr-epicfight-minecraft-submod).
+> `Fast travel is disabled on this server`
 
-The parent mod is a full LOTR × Epic Fight compatibility layer: weapon movesets, NPC combat
-AI, Olog-hai animations, finishers, dodges, parries, and much more. This fork removes
-**all** of that and keeps only the player-skin de-override.
+This bypasses the `lotrEnableFastTravel` gamerule entirely, so it applies to **new and existing worlds** without needing to edit `level.dat`. Setting the config flag to `false` returns control to the gamerule.
 
-**If you use Epic Fight, use the parent mod instead.** This fork contains no Epic Fight
-integration and is likely incompatible with it — the two mods share the same mixin target
-and are not designed to run together.
+The map's waypoint list and world-map UI still work; only the travel action is blocked.
 
-| | Parent mod | This fork |
-|---|---|---|
-| LOTR weapon movesets | ✅ | ❌ |
-| NPC combat AI | ✅ | ❌ |
-| Olog-hai support | ✅ | ❌ |
-| Finishers / dodges / parries | ✅ | ❌ |
-| Racial skin de-override | ✅ | ✅ |
-| Requires Epic Fight | ✅ | ❌ |
-| Mod ID | `lotr_epicfight` | `lotrdl_skin_compat` |
+## Configuration
 
-## Installation
+On first launch, the mod creates `config/lotrdl_skin_compat-common.toml`:
 
-1. Install NeoForge 21.1.267 for Minecraft 1.21.1
-2. Install LOTR DL (
-3. Drop `lotrdl_skin_compat-1.0.0.jar` into your `mods/` folder
-4. **Do not install Epic Fight** — if you want Epic Fight, use the parent mod
-5. Launch
+```toml
+[general]
+    # When true, LOTR's racial player model is hidden and the vanilla / other-mod skin renders.
+    # When false, LOTR's racial model renders as normal (this feature is off).
+    disableRacialSkin = true
 
-## Compatibility notes
-
-- Known to work with: NeoForge 21.1.267
-
-## Credits & license
-
-- Original mod and mixin: [Alexlemex](https://github.com/Alexlemex/lotr-epicfight-minecraft-submod)
-- This fork: trimmed to a single-purpose skin de-override
-- License: GPL-3.0-only (inherited from the parent mod)
-
-## Source
-
-[github.com/Sarous/lotrdl-skin-compat](https://github.com/Sarous/lotrdl-skin-compat)
+    # When true, fast travel is disabled on both new and existing worlds.
+    # This overrides the LOTR lotrEnableFastTravel gamerule. Set false to respect the gamerule.
+    disableFastTravel = true

@@ -54,7 +54,7 @@ def main():
             "injectors": {"defaultRequire": 1},
         }, indent=2))
         z.writestr("pack.mcmeta", json.dumps({
-            "pack": {"pack_format": 34, "description": "LOTR Racial Skin De-Override"}
+            "pack": {"pack_format": 34, "description": "LOTR DL Skin De-Override"}
         }, indent=2))
 
     print("jar:", JAR)

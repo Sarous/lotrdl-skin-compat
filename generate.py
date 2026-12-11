@@ -5,7 +5,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE
 OUT_DIR = ROOT / "build"
 MOD_ID = "lotrdl_skin_compat"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 JAR = OUT_DIR / f"{MOD_ID}-{VERSION}.jar"
 
 SKIN_MIXINS = ["CharacterClientMixin", "FastTravelMixin"]

@@ -1,4 +1,4 @@
-"""Compile the mixin fix against the CurseForge instance's jars.
+"""Compile the racial-skin de-override mixin against NeoForge + mixin + stubs.
 
 Needs a Java compiler: either `javac` (JDK 21, on PATH or in JAVA_HOME) or an Eclipse ECJ jar passed as ECJ=<path>.
 Usage: python -I build_fix.py
@@ -9,7 +9,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.path.expanduser("~")) / "curseforge/minecraft/Install/libraries"
-INSTANCE = Path(os.path.expanduser("~")) / "curseforge/minecraft/Instances/LOTRD DL Mod"
 JRE = Path(os.path.expanduser("~")) / "curseforge/minecraft/Install/java/java-runtime-delta/bin/java.exe"
 
 def find(pattern_dir, name_part):
@@ -18,15 +17,17 @@ def find(pattern_dir, name_part):
         sys.exit(f"missing library: {name_part}")
     return hits[-1]
 
+# NOTE: no Epic Fight jar. If the mixin source still imports yesman.epicfight.*, compilation
+# is expected to fail -> that is the signal that the source needs trimming, not this script.
 cp = [
     find(LIB / "net/minecraft/client", "client-1.21.1-20240808.144430-srg"),
     find(LIB / "net/fabricmc/sponge-mixin", "sponge-mixin-0.16.4"),
-    find(LIB / "net/neoforged/neoforge", "neoforge-21.1.266-universal"),
-    find(LIB / "com/mojang", "blaze3d") if list((LIB / "com/mojang").rglob("*blaze3d*.jar")) else None,
-    find(INSTANCE / "mods", "epic-fight"),
-    find(LIB / "net/neoforged/fancymodloader/loader", "loader-4"),  # @Mod annotation
+    find(LIB / "net/neoforged/neoforge", "neoforge-21.1.267-universal"),
+    find(LIB / "net/neoforged/fancymodloader/loader", "loader-4"),
 ]
-# MixinExtras is shipped inside the NeoForge universal jar (jar-in-jar); extract it.
+if list((LIB / "com/mojang").rglob("*blaze3d*.jar")):
+    cp.append(find(LIB / "com/mojang", "blaze3d"))
+
 out_lib = HERE / "lib"
 out_lib.mkdir(exist_ok=True)
 import zipfile
@@ -36,6 +37,9 @@ with zipfile.ZipFile(cp[2]) as z:
             (out_lib / Path(n).name).write_bytes(z.read(n))
 cp += list(out_lib.glob("*.jar"))
 cp += list(LIB.rglob("joml-*.jar"))[-1:] + list(LIB.rglob("guava-*.jar"))[-1:] + list(LIB.rglob("gson-*.jar"))[-1:]
+for sub in ("net/neoforged/bus", "net/neoforged/fancyloader/core", "net/neoforged/fancymodloader/core"):
+    if (LIB / sub).exists():
+        cp += list((LIB / sub).rglob("*.jar"))
 cp += list((LIB / "com/mojang").rglob("*.jar")) + list(LIB.rglob("slf4j-api-*.jar"))[-1:]
 cp = [str(p) for p in cp if p]
 
@@ -46,21 +50,25 @@ src = [str(p) for p in (HERE / "src").rglob("*.java")]
 
 javac = shutil.which("javac") or (os.environ.get("JAVA_HOME") and str(Path(os.environ["JAVA_HOME"]) / "bin/javac.exe"))
 if not (javac and Path(javac).exists()):
-    found = sorted(Path("C:/Program Files").glob("*/jdk-21*/bin/javac.exe"))  # e.g. Eclipse Adoptium, Microsoft
+    found = sorted(Path("C:/Program Files").glob("*/jdk-21*/bin/javac.exe"))
     javac = str(found[-1]) if found else None
-# Compile-time stubs for LOTR classes referenced by handler signatures (not packaged).
+
 stub_src = [str(p) for p in (HERE / "stubs").rglob("*.java")]
 stub_out = HERE / "stub_classes"
 shutil.rmtree(stub_out, ignore_errors=True)
 if stub_src and javac and Path(javac).exists():
     stub_out.mkdir()
-    if subprocess.run([javac, "--release", "21", "-proc:none", "-nowarn", "-cp", os.pathsep.join(cp), "-d", str(stub_out)] + stub_src).returncode:
+    if subprocess.run([javac, "--release", "21", "-proc:none", "-nowarn",
+                       "-cp", os.pathsep.join(cp), "-d", str(stub_out)] + stub_src).returncode:
         sys.exit("stub compilation failed")
     cp.append(str(stub_out))
+
 if javac and Path(javac).exists():
-    cmd = [javac, "--release", "21", "-proc:none", "-nowarn", "-cp", os.pathsep.join(cp), "-d", str(classes)] + src
+    cmd = [javac, "--release", "21", "-proc:none", "-nowarn",
+           "-cp", os.pathsep.join(cp), "-d", str(classes)] + src
 elif os.environ.get("ECJ"):
-    cmd = [str(JRE), "-jar", os.environ["ECJ"], "--release", "21", "-proc:none", "-nowarn", "-cp", os.pathsep.join(cp), "-d", str(classes)] + src
+    cmd = [str(JRE), "-jar", os.environ["ECJ"], "--release", "21", "-proc:none", "-nowarn",
+           "-cp", os.pathsep.join(cp), "-d", str(classes)] + src
 else:
     sys.exit("No Java compiler found: install a JDK 21 or set ECJ=<path to ecj.jar>")
 print(" ".join(cmd[:3]), "...")

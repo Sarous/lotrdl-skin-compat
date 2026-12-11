@@ -8,8 +8,8 @@ MOD_ID = "lotrdl_skin_compat"
 VERSION = "1.0.0"
 JAR = OUT_DIR / f"{MOD_ID}-{VERSION}.jar"
 
-SKIN_MIXINS = ["CharacterClientMixin"]
-COMMON_SKIN_MIXINS = []
+SKIN_MIXINS = ["CharacterClientMixin", "FastTravelMixin"]
+COMMON_SKIN_MIXINS = ["FastTravelMixin"]
 
 MODS_TOML = f'''modLoader="javafml"
 loaderVersion="[4,)"

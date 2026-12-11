@@ -1,6 +1,8 @@
 package lotrdl_skin_compat;
 
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -8,7 +10,8 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 @Mod("lotrdl_skin_compat")
 public final class LotrDLSkinCompat {
-    public LotrDLSkinCompat() {
+    public LotrDLSkinCompat(ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         try {
             Class.forName("net.minecraft.client.Minecraft");
             NeoForge.EVENT_BUS.register(SkinOverrideNotifier.class);

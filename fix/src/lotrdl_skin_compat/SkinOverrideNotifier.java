@@ -8,8 +8,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Client-side notifier. Registered from LotrDLSkinCompat only on a client.
- * If the skin de-override mixin could not apply (for example, a LOTR update renamed the
- * methods it targets), tell the player once in chat instead of failing silently.
+ * If the disableRacialSkin config flag is on but the mixin did not fire (for example, a LOTR update
+ * renamed the methods it targets), tell the player once in chat instead of failing silently.
+ * If the config flag is off, no message is shown — the feature is intentionally inactive.
  */
 public final class SkinOverrideNotifier {
     private static int ticksRemaining = -1;
@@ -22,6 +23,10 @@ public final class SkinOverrideNotifier {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         if (ticksRemaining < 0) return;
+        if (!Config.DISABLE_RACIAL_SKIN.get()) {
+            ticksRemaining = -1; // feature off by config, no warning needed
+            return;
+        }
         if (SkinCompatState.applied) {
             ticksRemaining = -1;
             return;
